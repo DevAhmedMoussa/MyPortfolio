@@ -1,0 +1,10 @@
+{
+  "description": "A polished software engineer portfolio showcases projects, skills, and experience with elegant styling and vibrant accents to help attract employers and clients.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
