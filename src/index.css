@@ -1688,8 +1688,17 @@ h1 em {
     right: -10px;
     top: 370px;
   }
+  /* Crop into the character and feather the frame so no video edge shows. */
   .avatar-video {
-    left: 28%;
+    left: 20%;
+    top: 52%;
+    width: 112%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transform: translateY(-50%);
+    mask-image: radial-gradient(ellipse 27% 46% at 48.5% 46%, #000 58%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 27% 46% at 48.5% 46%, #000 58%, transparent 100%);
   }
   .avatar-hero .hero-copy > p {
     max-width: 325px;
@@ -1699,14 +1708,70 @@ h1 em {
   }
 }
 @media (max-width: 760px) {
+  /* Mobile: the avatar becomes a full-bleed stage the hero is built around.
+     --stage-w is the rendered video width; the character sits in the middle
+     third of the frame, so the platform edges fall outside the viewport. */
   .avatar-hero {
+    --stage-w: min(180vw, 900px);
+    --stage-top: 92px;
+    /* Where the character's feet land, measured from the top of the hero. */
+    --stage-floor: calc(var(--stage-top) + var(--stage-w) * 0.45);
     margin-top: -83px;
     padding-top: 112px;
   }
+  .avatar-scene {
+    inset: 0 0 auto;
+    height: calc(var(--stage-floor) + 170px);
+  }
+  /* Soft brand-blue halo behind the figure so it reads as lit by the page. */
+  .avatar-scene::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(var(--stage-top) + var(--stage-w) * 0.08);
+    width: calc(var(--stage-w) * 0.42);
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, #0077ff2e 0%, #0077ff10 38%, transparent 68%);
+    filter: blur(8px);
+    animation: stage-breathe 7s ease-in-out infinite;
+  }
+  .avatar-scene::after {
+    background: linear-gradient(
+        180deg,
+        #0d0c11 0%,
+        #0d0c11cc calc(var(--stage-top) - 10px),
+        transparent calc(var(--stage-top) + var(--stage-w) * 0.12),
+        transparent calc(var(--stage-floor) - 70px),
+        #0d0c11b3 calc(var(--stage-floor) + 20px),
+        #0d0c11 calc(var(--stage-floor) + 110px)
+      );
+  }
+  .avatar-video {
+    left: 50%;
+    top: var(--stage-top);
+    width: var(--stage-w);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center;
+    /* Center on the character (it sits slightly left of frame center). */
+    transform: translateX(-48.5%);
+    mask-image: radial-gradient(ellipse 27% 52% at 48.5% 46%, #000 58%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 27% 52% at 48.5% 46%, #000 58%, transparent 100%);
+  }
   .avatar-hero .hero-main {
     display: block;
-    min-height: 780px;
-    padding: 45px 0 0;
+    min-height: 0;
+    /* Copy starts on the faded floor, overlapping the reflection. */
+    padding: calc(var(--stage-floor) - 128px) 0 64px;
+  }
+  .avatar-hero .hero-copy {
+    text-align: left;
+  }
+  .avatar-hero .hello {
+    margin-bottom: 18px;
   }
   .avatar-hero h1 {
     font-size: clamp(34px, 7.6vw, 52px);
@@ -1714,34 +1779,15 @@ h1 em {
   .avatar-hero .hero-copy > p {
     max-width: 360px;
   }
-  .avatar-scene::after {
-    background: linear-gradient(
-      180deg,
-      #0d0c11 0%,
-      #0d0c11 38%,
-      #0d0c1180 49%,
-      transparent 65%,
-      transparent 89%,
-      #0d0c11 100%
-    );
-  }
-  .avatar-video {
-    left: 0;
-    top: auto;
-    bottom: 45px;
-    width: 100%;
-    height: 420px;
-    object-position: center center;
-  }
+  /* The code card joins the flow as a playful aside instead of covering the avatar. */
   .avatar-hero .avatar-console {
-    width: 220px;
-    top: auto;
-    bottom: 83px;
-    right: -4px;
+    position: relative;
+    inset: auto;
+    width: min(290px, 82%);
+    margin: 52px 0 0 auto;
   }
   .avatar-console .code-card {
-    transform: rotate(3deg) scale(0.85);
-    transform-origin: bottom right;
+    transform: rotate(2.5deg);
   }
   .avatar-hero .hero-footer {
     padding-bottom: 20px;
@@ -1752,27 +1798,13 @@ h1 em {
     background: #151720;
     border-color: #ffffff25;
   }
-  .avatar-hero .hero-main {
-    min-height: 745px;
-  }
   .avatar-hero h1 {
-    font-size: clamp(27px, 8.3vw, 36px);
+    font-size: clamp(30px, 8.6vw, 38px);
     letter-spacing: -1px;
   }
   .avatar-hero .hero-copy > p {
-    max-width: 290px;
-    font-size: 11px;
-  }
-  .avatar-video {
-    height: 350px;
-    bottom: 55px;
-  }
-  .avatar-hero .avatar-console {
-    bottom: 68px;
-    width: 203px;
-  }
-  .avatar-console .code-card {
-    transform: rotate(3deg) scale(0.8);
+    max-width: 310px;
+    font-size: 12px;
   }
   .avatar-console .code-lines {
     font-size: 8px;
@@ -1780,6 +1812,17 @@ h1 em {
   }
   .avatar-console .code-lines div > span {
     margin-right: 5px;
+  }
+}
+@keyframes stage-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: translateX(-50%) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.04);
   }
 }
 @media (prefers-reduced-motion: reduce) {
