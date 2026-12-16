@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 
 function AvatarBackground() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -13,7 +13,7 @@ function AvatarBackground() {
         video.pause();
       } else {
         // Autoplay can be restricted by the browser; keep the poster as a fallback.
-        void video.play().catch(() => {});
+        void video.play().catch(() => { });
       }
     };
     const observer = new IntersectionObserver(([entry]) => {
@@ -71,16 +71,31 @@ function Arrow({ diagonal = false, size = 20 }: { diagonal?: boolean; size?: num
   );
 }
 
+type ProjectImage = { src: string; alt: string };
+
+/**
+ * Screenshots live in public/images/projects/<folder>/1.webp, 2.webp, …
+ * (.webp, .png or .jpg — change `ext` to match). Any file that is missing
+ * is skipped, and a project with no screenshots shows its illustrated banner.
+ */
+function screenshots(folder: string, count: number, ext = "png"): ProjectImage[] {
+  return Array.from({ length: count }, (_, i) => ({
+    src: `/images/projects/${folder}/${i + 1}.${ext}`,
+    alt: `${folder} screenshot ${i + 1}`,
+  }));
+}
+
 const projects = [
   {
     number: "01",
-    name: "Forma",
-    category: "A little less friction. A lot more flow.",
-    tags: ["Full-stack development", "React", "Node.js"],
-    type: "forma",
+    name: "Atour Misriya",
+    category: "Tired of finding a scent that suits you? I got you covered.",
+    tags: ["React + TypeScript", "Tailwind CSS", "Firebase", "Claude API"],
+    type: "AtourMisriya",
+    images: screenshots("AtourMisriya", 4, "png"),
     year: "2025",
     description:
-      "A considered workspace for teams to plan, create, and make progress together. Forma brings projects, tasks, and conversations into one calm, beautifully simple interface.",
+      "A perfume discovery platform, built around a simple idea: search by what a fragrance actually smells like, not just its brand name.",
     details: [
       "Responsive component system and accessible interactions",
       "Flexible project boards with real-time collaboration",
@@ -89,17 +104,18 @@ const projects = [
   },
   {
     number: "02",
-    name: "Offgrid",
-    category: "For the places worth getting lost in.",
-    tags: ["Front-end development", "Next.js", "Mapbox"],
-    type: "offgrid",
-    year: "2025",
+    name: "PairCode",
+    category: "Learn the pillars of professional coding from your very first line of code.",
+    tags: ["TypeScript", "Next.js", "Yjs", "WebSockets", "PostgreSQL", "Redis"],
+    type: "PairCode",
+    images: screenshots("PairCode", 4, "png"),
+    year: "2026",
     description:
-      "A different kind of travel discovery experience. Offgrid helps curious people find quiet escapes, independent stays, and a little more room to breathe.",
+      "A different kind of programming experience. PairCode helps curious people learn to code through collaborative development and real-time feedback.",
     details: [
-      "Interactive, location-based discovery experience",
-      "Fast, responsive layouts across every screen size",
-      "An editorial approach to search and exploration",
+      "Pair Programming with a mentor or friend in real time",
+      "Push/Pull code and chat in a single, integrated interface",
+      "Learn how to coordinate with others and write clean, maintainable code together from the start",
     ],
   },
   {
@@ -108,6 +124,7 @@ const projects = [
     category: "Your money, a little more in focus.",
     tags: ["Product engineering", "TypeScript", "PostgreSQL"],
     type: "moneta",
+    images: screenshots("moneta", 4, "png"),
     year: "2024",
     description:
       "Personal finance without the noise. Moneta turns everyday spending into clear, useful insights through an approachable dashboard built for real life.",
@@ -120,7 +137,7 @@ const projects = [
 ];
 
 function ProjectArt({ type }: { type: string }) {
-  if (type === "forma")
+  if (type === "AtourMisriya")
     return (
       <div className="project-art forma-art">
         <div className="forma-window">
@@ -293,6 +310,167 @@ function ProjectArt({ type }: { type: string }) {
   );
 }
 
+type Project = (typeof projects)[number];
+
+// Shared across cards and the dialog so a missing file is only tried once.
+const brokenImages = new Set<string>();
+const brokenListeners = new Set<() => void>();
+
+function markBroken(src: string) {
+  if (brokenImages.has(src)) return;
+  brokenImages.add(src);
+  brokenListeners.forEach((notify) => notify());
+}
+
+function useWorkingImages(images: ProjectImage[]) {
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    brokenListeners.add(rerender);
+    // Probe every file up front so counts and thumbnails only include real ones.
+    for (const { src } of images) {
+      if (brokenImages.has(src)) continue;
+      const probe = new Image();
+      probe.onerror = () => markBroken(src);
+      probe.src = src;
+    }
+    return () => {
+      brokenListeners.delete(rerender);
+    };
+  }, [images]);
+  const working = images.filter((image) => !brokenImages.has(image.src));
+  return [working, markBroken] as const;
+}
+
+/** Card cover: first screenshot, crossfading to the second on hover. */
+function ProjectCover({ project }: { project: Project }) {
+  const [images, markBroken] = useWorkingImages(project.images);
+  if (images.length === 0) return <ProjectArt type={project.type} />;
+  return (
+    <div className="project-art project-shots">
+      {images.slice(0, 2).map((image, i) => (
+        <img
+          key={image.src}
+          className={i === 0 ? "shot" : "shot shot-next"}
+          src={image.src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => markBroken(image.src)}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** "3 shots" pill shown with the card's tags, outside the screenshot. */
+function ShotCount({ project }: { project: Project }) {
+  const [images] = useWorkingImages(project.images);
+  if (images.length < 2) return null;
+  return (
+    <span className="shot-count">
+      <i aria-hidden="true" /> {images.length} shots
+    </span>
+  );
+}
+
+/** Dialog gallery: swipeable track with arrows, thumbnails and ←/→ keys. */
+function ProjectGallery({ project }: { project: Project }) {
+  const [images, markBroken] = useWorkingImages(project.images);
+  const [index, setIndex] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const count = images.length;
+
+  const goTo = (next: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const target = Math.max(0, Math.min(count - 1, next));
+    track.scrollTo({ left: target * track.clientWidth, behavior: "smooth" });
+    setIndex(target);
+  };
+
+  useEffect(() => {
+    if (count < 2) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") goTo(index + 1);
+      if (event.key === "ArrowLeft") goTo(index - 1);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
+
+  if (count === 0) return <ProjectArt type={project.type} />;
+
+  return (
+    <div className="gallery">
+      <div className="gallery-stage">
+        <div
+          className="gallery-track"
+          ref={trackRef}
+          aria-roledescription="carousel"
+          aria-label={`${project.name} screenshots`}
+          onScroll={(event) => {
+            const track = event.currentTarget;
+            setIndex(Math.round(track.scrollLeft / track.clientWidth));
+          }}
+        >
+          {images.map((image, i) => (
+            <figure
+              className="gallery-slide"
+              key={image.src}
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${count}`}
+            >
+              <img
+                src={image.src}
+                alt={image.alt}
+                decoding="async"
+                onError={() => markBroken(image.src)}
+              />
+            </figure>
+          ))}
+        </div>
+        {count > 1 && (
+          <>
+            <button
+              className="gallery-nav gallery-prev"
+              aria-label="Previous screenshot"
+              disabled={index === 0}
+              onClick={() => goTo(index - 1)}
+            >
+              <Arrow size={18} />
+            </button>
+            <button
+              className="gallery-nav gallery-next"
+              aria-label="Next screenshot"
+              disabled={index === count - 1}
+              onClick={() => goTo(index + 1)}
+            >
+              <Arrow size={18} />
+            </button>
+            <span className="gallery-counter" aria-live="polite">
+              {String(index + 1).padStart(2, "0")} <span>/ {String(count).padStart(2, "0")}</span>
+            </span>
+          </>
+        )}
+      </div>
+      {count > 1 && (
+        <div className="gallery-thumbs">
+          {images.map((image, i) => (
+            <button
+              key={image.src}
+              aria-label={`Show screenshot ${i + 1}`}
+              aria-current={i === index}
+              onClick={() => goTo(i)}
+            >
+              <img src={image.src} alt="" loading="lazy" decoding="async" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function App() {
   const [activeProject, setActiveProject] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
@@ -330,18 +508,18 @@ export default function App() {
 
   async function copyEmail() {
     try {
-      await navigator.clipboard.writeText("hello@alexmorgan.dev");
+      await navigator.clipboard.writeText("ahmed-aboubakr@outlook.com");
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      window.location.href = "mailto:hello@alexmorgan.dev";
+      window.location.href = "mailto:ahmed-aboubakr@outlook.com";
     }
   }
 
   return (
     <>
       <header className="header page-width avatar-header">
-        <a href="#" className="wordmark" aria-label="Alex Morgan home">
+        <a href="#" className="wordmark" aria-label="Ahmed Moussa home">
           am<span>®</span>
         </a>
         <nav aria-label="Main navigation" className={menuOpen ? "nav open" : "nav"}>
@@ -372,7 +550,6 @@ export default function App() {
               <span className="eyebrow hero-availability">
                 <span className="live-dot" /> AVAILABLE FOR SELECT OPPORTUNITIES
               </span>
-              <span className="hero-location">BASED IN Cairo, Egypt · WORKING EVERYWHERE</span>
             </div>
             <div className="hero-main">
               <div className="hero-copy">
@@ -383,8 +560,8 @@ export default function App() {
                   Delightfully <em>different.</em>
                 </h1>
                 <p>
-                  I turn complex problems into elegant digital experiences.
-                  <br className="desktop-break" /> A little logic, a little intuition, and a lot of
+                  I turn an idea into an elegant digital experience that works.
+                  <br className="desktop-break" /> A little logic, a little intuition, and A LOT of
                   attention to detail.
                 </p>
                 <a className="dark-button" href="#work">
@@ -438,7 +615,7 @@ export default function App() {
               </div>
             </div>
             <div className="hero-footer">
-              <span>GOOD DESIGN IS GOOD ENGINEERING.</span>
+              <span></span>
               <a href="#work">
                 SCROLL TO DISCOVER <span>↓</span>
               </a>
@@ -456,11 +633,7 @@ export default function App() {
                 I’ve put into the world<span className="coral">.</span>
               </h2>
             </div>
-            <p>
-              Thoughtful solutions. Purposeful pixels.
-              <br />
-              Here’s a selection of what I’ve been building.
-            </p>
+
           </div>
           <div className="projects">
             {projects.map((project, index) => (
@@ -470,7 +643,7 @@ export default function App() {
                   onClick={() => setActiveProject(index)}
                   aria-label={`Explore ${project.name}`}
                 >
-                  <ProjectArt type={project.type} />
+                  <ProjectCover project={project} />
                   <span className="project-open">
                     <Arrow diagonal />
                   </span>
@@ -489,6 +662,7 @@ export default function App() {
                     {project.tags.map((tag) => (
                       <span key={tag}>{tag}</span>
                     ))}
+                    <ShotCount project={project} />
                   </div>
                 </div>
               </article>
@@ -502,35 +676,28 @@ export default function App() {
               <span className="eyebrow">02 / THE PERSON BEHIND THE PIXELS</span>
               <h2>
                 An engineer’s mind.
-                <br />A designer’s <em>eye.</em>
+                <br />A user's <em>eye.</em>
               </h2>
               <div className="about-signature">
-                Alex Morgan<span>Always curious, by design.</span>
+                Ahmed Moussa<span>Always aiming higher, by design.</span>
               </div>
             </div>
             <div className="about-copy">
               <p>
-                I’m a software engineer who cares as much about how things feel as how they
+                I’m a software engineer who cares as much about how things feel and how they
                 function.
               </p>
               <p>
-                I work at the intersection of thoughtful design and clean, reliable code — building
-                digital products that are a pleasure to use and a joy to maintain. From the first
-                idea to the last little interaction, I like making the complicated feel simple.
+                I work at the intersection of thoughtful design that is made to enhance the user experience and clean, reliable code.
+                Building digital products that are a pleasure to use and a joy to maintain. From the first
+                idea to the last little interaction, I like making sure the project is done to perfection.
               </p>
               <p>
                 Off-screen? You’ll probably find me in a coffee shop, collecting books I’ll
-                eventually read, or taking the scenic route home.
+                eventually read, or taking a punch in sparring :/
               </p>
               <div className="toolkit">
-                <span>MY EVERYDAY TOOLKIT</span>
-                <div>
-                  {["TypeScript", "React", "Next.js", "Node.js", "PostgreSQL", "Figma"].map(
-                    (tool) => (
-                      <b key={tool}>{tool}</b>
-                    ),
-                  )}
-                </div>
+
               </div>
             </div>
           </div>
@@ -544,7 +711,7 @@ export default function App() {
             Have something
             <br />
             in <em>mind?</em>
-            <a href="mailto:hello@alexmorgan.dev" aria-label="Email Alex">
+            <a href="mailto:ahmed-aboubakr@outlook.com" aria-label="Email Ahmed">
               <Arrow diagonal size={68} />
             </a>
           </h2>
@@ -552,10 +719,10 @@ export default function App() {
             <p>
               A project, an opportunity, or just a hello.
               <br />
-              I’d love to hear from you.
+              I’d love to hear from you!
             </p>
             <button className="email-button" onClick={copyEmail}>
-              {copied ? "Email copied to clipboard" : "hello@alexmorgan.dev"}{" "}
+              {copied ? "Email copied to clipboard" : "ahmed-aboubakr@outlook.com"}{" "}
               <span>{copied ? "✓" : "↗"}</span>
             </button>
             <span className="sr-only" role="status">
@@ -568,8 +735,7 @@ export default function App() {
         <a href="#" className="wordmark">
           am<span>®</span>
         </a>
-        <span>© {new Date().getFullYear()} Alex Morgan</span>
-        <span className="footer-note">Made with intention. And a little caffeine.</span>
+        <span>© {new Date().getFullYear()} Ahmed Moussa</span>
         <a
           href="#top"
           onClick={(event) => {
@@ -597,7 +763,10 @@ export default function App() {
             >
               Close <span>×</span>
             </button>
-            <ProjectArt type={projects[activeProject].type} />
+            <ProjectGallery
+              key={projects[activeProject].name}
+              project={projects[activeProject]}
+            />
             <div className="dialog-copy">
               <span className="eyebrow">SELECTED PROJECT / {projects[activeProject].year}</span>
               <h2 id="dialog-title">
@@ -616,7 +785,7 @@ export default function App() {
                   <span key={tag}>{tag}</span>
                 ))}
               </div>
-              <a className="dark-button" href="mailto:hello@alexmorgan.dev">
+              <a className="dark-button" href="mailto:ahmed-aboubakr@outlook.com">
                 Let’s build something like this <Arrow diagonal size={17} />
               </a>
             </div>

@@ -1825,6 +1825,201 @@ h1 em {
     transform: translateX(-50%) scale(1.04);
   }
 }
+/* ---------- Project screenshots ---------- */
+/* The card takes the screenshot's own shape: full image, edge to edge, no crop. */
+.project-art.project-shots {
+  display: block;
+  height: auto;
+  background: #10121a;
+}
+.project-shots .shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 0.6s ease;
+}
+/* Hover image is laid over the first; contain keeps it uncropped if its shape differs. */
+.project-shots .shot-next {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: contain;
+  background: #10121a;
+  opacity: 0;
+}
+.project-image-button:hover .shot-next,
+.project-image-button:focus-visible .shot-next {
+  opacity: 1;
+}
+.project-shots::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px #ffffff12;
+  border-radius: inherit;
+}
+/* Screenshot cards keep the image clear; the title's ↗ link does that job. */
+.project-image-button:has(.project-shots) .project-open {
+  display: none;
+}
+.project-tags .shot-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-color: #0077ff55;
+  color: #8bbcff;
+}
+.shot-count > i {
+  width: 10px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  box-shadow:
+    2px -2px 0 -0.5px #0d0c11,
+    2px -2px 0 1px currentColor;
+}
+
+.gallery {
+  background: radial-gradient(ellipse at 50% 0%, #1d2436, #0e1018 75%);
+  border-bottom: 1px solid #ffffff14;
+}
+.gallery-stage {
+  position: relative;
+}
+.gallery-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.gallery-track::-webkit-scrollbar {
+  display: none;
+}
+.gallery-slide {
+  flex: 0 0 100%;
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  scroll-snap-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Top 64px is a header strip holding the counter and the Close button. */
+  padding: 64px 26px 18px;
+}
+.gallery-slide img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px #ffffff17,
+    0 18px 50px #0008;
+}
+.gallery-nav {
+  position: absolute;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  margin-top: -19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ffffff26;
+  border-radius: 50%;
+  background: #11131cd0;
+  backdrop-filter: blur(10px);
+  color: #fff;
+  transition:
+    opacity 0.2s,
+    background 0.2s;
+}
+.gallery-nav:hover:not(:disabled) {
+  background: #0077ff;
+  border-color: #0077ff;
+}
+.gallery-nav:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.gallery-prev {
+  left: 12px;
+}
+.gallery-prev svg {
+  transform: rotate(180deg);
+}
+.gallery-next {
+  right: 12px;
+}
+.gallery-counter {
+  position: absolute;
+  left: 26px;
+  top: 0;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.gallery-counter > span {
+  color: #ffffff70;
+}
+.gallery-thumbs {
+  display: flex;
+  gap: 8px;
+  padding: 0 26px 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.gallery-thumbs button {
+  flex: 0 0 74px;
+  height: 46px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #ffffff1c;
+  border-radius: 4px;
+  opacity: 0.45;
+  transition:
+    opacity 0.2s,
+    border-color 0.2s;
+}
+.gallery-thumbs button:hover {
+  opacity: 0.8;
+}
+.gallery-thumbs button[aria-current="true"] {
+  opacity: 1;
+  border-color: #0077ff;
+}
+.gallery-thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+@media (max-width: 760px) {
+  .gallery-slide {
+    padding: 60px 14px 12px;
+  }
+  .gallery-counter {
+    left: 16px;
+  }
+  .gallery-nav {
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+  }
+  .gallery-thumbs {
+    padding: 0 14px 14px;
+  }
+  .gallery-thumbs button {
+    flex-basis: 58px;
+    height: 38px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
