@@ -92,6 +92,7 @@ const projects = [
     category: "Tired of finding a scent that suits you? I got you covered.",
     tags: ["React + TypeScript", "Tailwind CSS", "Firebase", "Claude API"],
     type: "AtourMisriya",
+    url: "https://findmyperfume-4.onrender.com/",
     images: screenshots("AtourMisriya", 4, "png"),
     year: "2025",
     description:
@@ -108,6 +109,7 @@ const projects = [
     category: "Learn the pillars of professional coding from your very first line of code.",
     tags: ["TypeScript", "Next.js", "Yjs", "WebSockets", "PostgreSQL", "Redis"],
     type: "PairCode",
+    url: "https://paircode-web.onrender.com",
     images: screenshots("PairCode", 4, "png"),
     year: "2026",
     description:
@@ -547,6 +549,14 @@ export default function App() {
                     ))}
                     <ShotCount project={project} />
                   </div>
+                  <a
+                    className="live-link"
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Take a look! <Arrow diagonal size={14} />
+                  </a>
                 </div>
               </article>
             ))}
@@ -668,9 +678,19 @@ export default function App() {
                   <span key={tag}>{tag}</span>
                 ))}
               </div>
-              <a className="dark-button" href="mailto:ahmed-aboubakr@outlook.com">
-                Let’s build something like this <Arrow diagonal size={17} />
-              </a>
+              <div className="dialog-actions">
+                <a
+                  className="dark-button"
+                  href={projects[activeProject].url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Take a look! <Arrow diagonal size={17} />
+                </a>
+                <a className="ghost-button" href="mailto:ahmed-aboubakr@outlook.com">
+                  Let’s build something like this <Arrow diagonal size={17} />
+                </a>
+              </div>
             </div>
           </section>
         </div>

@@ -2020,6 +2020,52 @@ h1 em {
     height: 38px;
   }
 }
+/* ---------- Live project links ---------- */
+.live-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0 25px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #0077ff80;
+  color: #8bbcff;
+  font-size: 12px;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    gap 0.2s;
+}
+.live-link:hover {
+  color: #fff;
+  border-color: #fff;
+  gap: 11px;
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 5px;
+}
+.dialog-actions .dark-button {
+  margin-top: 0;
+}
+.ghost-button {
+  display: inline-flex;
+  gap: 32px;
+  align-items: center;
+  padding: 15px 20px;
+  border: 1px solid #ffffff2b;
+  border-radius: 3px;
+  color: #fff;
+  font-size: 11px;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.ghost-button:hover {
+  border-color: #ffffff60;
+  background: #ffffff08;
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
