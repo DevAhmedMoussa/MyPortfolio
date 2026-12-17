@@ -118,22 +118,6 @@ const projects = [
       "Learn how to coordinate with others and write clean, maintainable code together from the start",
     ],
   },
-  {
-    number: "03",
-    name: "Moneta",
-    category: "Your money, a little more in focus.",
-    tags: ["Product engineering", "TypeScript", "PostgreSQL"],
-    type: "moneta",
-    images: screenshots("moneta", 4, "png"),
-    year: "2024",
-    description:
-      "Personal finance without the noise. Moneta turns everyday spending into clear, useful insights through an approachable dashboard built for real life.",
-    details: [
-      "At-a-glance spending and savings visualizations",
-      "Reusable, accessible data visualization components",
-      "An intuitive experience for everyday financial habits",
-    ],
-  },
 ];
 
 function ProjectArt({ type }: { type: string }) {
@@ -251,63 +235,7 @@ function ProjectArt({ type }: { type: string }) {
         </div>
       </div>
     );
-  return (
-    <div className="project-art moneta-art">
-      <div className="moneta-window">
-        <div className="moneta-top">
-          <b>
-            <span>◒</span> moneta
-          </b>
-          <span>
-            Overview &nbsp; Activity &nbsp; Accounts <i>JD</i>
-          </span>
-        </div>
-        <div className="finance-heading">
-          Your money. In perspective.<small>Here’s where you stand today.</small>
-        </div>
-        <div className="finance-grid">
-          <div className="balance">
-            <small>Total balance</small>
-            <strong>
-              $24,680<span>.50</span>
-            </strong>
-            <em>
-              ↗ 12.8% <span>vs. last month</span>
-            </em>
-            <svg viewBox="0 0 300 95">
-              <defs>
-                <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1">
-                  <stop stopColor="#5b9eff" stopOpacity=".4" />
-                  <stop offset="1" stopColor="#5b9eff" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M0 85 25 78 45 80 65 57 85 63 110 48 130 54 150 34 175 40 195 22 215 32 245 13 265 20 300 4V95H0Z"
-                fill="url(#chart-fill)"
-              />
-              <path
-                d="m0 85 25-7 20 2 20-23 20 6 25-15 20 6 20-20 25 6 20-18 20 10 30-19 20 7 35-16"
-                fill="none"
-                stroke="#78acfa"
-                strokeWidth="2"
-              />
-            </svg>
-          </div>
-          <div className="spending">
-            <small>Monthly spending</small>
-            <div className="donut">
-              <span>
-                $2,840<small>of $4,000</small>
-              </span>
-            </div>
-            <div className="chart-legend">
-              ● Essentials &nbsp; <span>● Lifestyle</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  return null;
 }
 
 type Project = (typeof projects)[number];
@@ -524,7 +452,7 @@ export default function App() {
         </a>
         <nav aria-label="Main navigation" className={menuOpen ? "nav open" : "nav"}>
           <a href="#work" onClick={() => setMenuOpen(false)}>
-            Selected work <span>03</span>
+            Selected work <span>{String(projects.length).padStart(2, "0")}</span>
           </a>
           <a href="#about" onClick={() => setMenuOpen(false)}>
             A little about me
@@ -567,51 +495,6 @@ export default function App() {
                 <a className="dark-button" href="#work">
                   Explore my work <Arrow diagonal size={18} />
                 </a>
-              </div>
-              <div
-                className="hero-art avatar-console"
-                aria-label="My approach to building software"
-              >
-                <div className="orbital-label">
-                  <br />
-                </div>
-                <div className="code-card">
-                  <div className="code-top">
-                    <span>
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span>the-approach.ts</span>
-                    <span>↗</span>
-                  </div>
-                  <div className="code-lines">
-                    <div>
-                      <span>01</span> <i>const</i> create = () <i>=&gt;</i> {"{"}
-                    </div>
-                    <div>
-                      <span>02</span>
-                      {"   "}curiosity: <span className="fg-inline-bold">'always'</span>,
-                    </div>
-                    <div>
-                      <span>03</span> &nbsp; details: <b>'everything'</b>,
-                    </div>
-                    <div>
-                      <span>04</span> &nbsp; possibilities: <em>Infinity</em>
-                    </div>
-                    <div>
-                      <span>05</span> {"}"}
-                    </div>
-                  </div>
-                  <div className="code-bottom">
-                    <span className="live-dot" /> Built with intention.
-                    <span className="typing-indicator" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                  </div>
-                </div>
               </div>
             </div>
             <div className="hero-footer">

@@ -382,7 +382,7 @@ h1 em {
   grid-template-columns: 1fr 1fr;
   gap: 40px 26px;
 }
-.project:last-child {
+.project:last-child:nth-child(odd) {
   grid-column: 1 / -1;
   width: calc(50% - 13px);
 }
@@ -1264,7 +1264,7 @@ h1 em {
     grid-template-columns: 1fr;
     gap: 32px;
   }
-  .project:last-child {
+  .project:last-child:nth-child(odd) {
     grid-column: auto;
     width: 100%;
   }
